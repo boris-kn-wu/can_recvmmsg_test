@@ -47,7 +47,7 @@ fn main() {
             revents: 0,
         };
         let poll_timeout = 500; // 500ms timeout for drain detection
-        
+
         let poll_result = unsafe { poll(&mut pollfd, 1, poll_timeout) };
         match poll_result {
             n if n > 0 => {
@@ -98,9 +98,7 @@ fn main() {
                 let result: Vec<_> = results.collect();
                 result
             }
-            Err(nix::errno::Errno::EAGAIN) => {
-                Vec::new()
-            }
+            Err(nix::errno::Errno::EAGAIN) => Vec::new(),
             Err(err) => panic!("recvmmsg failed: {err}"),
         };
 
