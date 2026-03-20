@@ -5,3 +5,5 @@ edition = "2024"
 
 [dependencies]
 libc = "0.2"
+nix = { version = "0.29", features = ["socket", "uio", "time"] }
+ctrlc = "3.4"
