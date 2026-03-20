@@ -1,6 +1,26 @@
 # can_recvmmsg_test
 
-This project is a small Rust test program for validating batched CAN frame reception with `recvmmsg(2)` on Linux SocketCAN.
+This project is a Rust test program and continuous receiver for batched CAN frame reception with `recvmmsg(2)` on Linux SocketCAN.
+
+## What it does
+
+- **Test mode** (`cargo test -- --nocapture`): Validates batch reception of 50 CAN frames with timestamp extraction
+- **Continuous receiver** (`cargo run`): Listens on vcan0 for incoming CAN frames, using `poll()` for idle detection and `recvmmsg()` for batch reception
+  - Prints statistics per batch (frame count)  
+  - Prints per-second aggregated statistics
+  - Optional verbose per-frame output with timestamps (`CAN_VERBOSE=1`)
+  - Graceful shutdown on Ctrl+C
+
+## Reception Architecture
+
+The continuous receiver uses a **poll-based idle detection** pattern:
+
+1. **poll()** waits up to 500ms for socket readability
+2. When socket is readable: calls `recvmmsg()` with `MSG_DONTWAIT` to retrieve all available frames in batch (max 64 per call)
+3. When poll times out (no data for 500ms): calls `drain_pending_frames()` to attempt non-blocking retrieval of any remaining buffered frames
+4. Successfully handles high-speed burst reception (e.g., 500 frames with `cangen -g 0`)
+
+This approach avoids the issues with `recvmmsg` timeout handling and provides clear separation between active reception and idle frame draining.
 
 ## What it tests
 
